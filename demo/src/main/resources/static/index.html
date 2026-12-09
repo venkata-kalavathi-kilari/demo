@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Enterprise Procurement System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <h2>Procurement</h2>
+            <nav>
+                <a href="index.html" class="active">Dashboard</a>
+                <a href="orders.html">Orders</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header>
+                <h1>Dashboard Overview</h1>
+                <p>Enterprise Procurement Management Portal</p>
+            </header>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+                <div class="card">
+                    <h3>Total Orders</h3>
+                    <p id="total-orders" style="font-size: 2rem; font-weight: bold; color: #2563eb; margin: 10px 0 0 0;">-</p>
+                </div>
+                <div class="card">
+                    <h3>Pending Orders</h3>
+                    <p id="pending-orders" style="font-size: 2rem; font-weight: bold; color: #ca8a04; margin: 10px 0 0 0;">-</p>
+                </div>
+                <div class="card">
+                    <h3>Active Suppliers</h3>
+                    <p id="total-suppliers" style="font-size: 2rem; font-weight: bold; color: #166534; margin: 10px 0 0 0;">-</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+    <script>
+        window.onload = loadDashboardCounts;
+    </script>
+</body>
+</html>

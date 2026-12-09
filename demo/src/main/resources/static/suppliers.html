@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Suppliers - Enterprise Procurement System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <h2>Procurement</h2>
+            <nav>
+                <a href="index.html">Dashboard</a>
+                <a href="orders.html">Orders</a>
+                <a href="suppliers.html" class="active">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header>
+                <h1>Suppliers Directory</h1>
+                <p>View registered vendor partners</p>
+            </header>
+            <div class="card">
+                <h3>Registered Suppliers</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Company Name</th>
+                            <th>Contact Person</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suppliers-table">
+                        <tr><td colspan="5" style="text-align: center;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+    <script>
+        async function loadSuppliers() {
+            const suppliers = await fetchAPI('/suppliers');
+            const tbody = document.getElementById('suppliers-table');
+            if (suppliers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center;">No suppliers found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = suppliers.map(s => `
+                <tr>
+                    <td>${s.id}</td>
+                    <td>${s.companyName}</td>
+                    <td>${s.contactPerson || '-'}</td>
+                    <td>${s.category || '-'}</td>
+                    <td><span class="badge ${s.status.toLowerCase()}">${s.status}</span></td>
+                </tr>
+            `).join('');
+        }
+        window.onload = loadSuppliers;
+    </script>
+</body>
+</html>

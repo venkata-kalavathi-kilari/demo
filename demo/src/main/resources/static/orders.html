@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Orders - Enterprise Procurement System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <h2>Procurement Portal</h2>
+            <nav>
+                <a href="index.html">Dashboard</a>
+                <a href="orders.html" class="active">Orders</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header>
+                <h1>Procurement Orders</h1>
+                <p>Manage purchase requisitions and update order statuses</p>
+            </header>
+
+            <div class="card">
+                <h3>Create New Order</h3>
+                <form id="order-form">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                        <div class="form-group">
+                            <label>Supplier ID</label>
+                            <input type="number" id="supplierId" placeholder="e.g., 1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Item Description</label>
+                            <input type="text" id="itemDescription" placeholder="e.g., Cloud Servers" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="quantity" placeholder="e.g., 5" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Total Cost (₹)</label>
+                            <input type="number" step="0.01" id="totalCost" placeholder="e.g., 50000" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Status</label>
+                        <select id="status">
+                            <option value="PENDING">PENDING</option>
+                            <option value="APPROVED">APPROVED</option>
+                            <option value="FULFILLED">FULFILLED</option>
+                        </select>
+                    </div>
+                    <button type="submit">Submit Requisition</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>All Orders Directory</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Supplier ID</th>
+                            <th>Item Description</th>
+                            <th>Qty</th>
+                            <th>Total Cost</th>
+                            <th>Status</th>
+                            <th>Quick Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table">
+                        <tr><td colspan="7" style="text-align: center;">Loading orders...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+    <script>
+        async function loadOrders() {
+            const orders = await fetchAPI('/orders');
+            const tbody = document.getElementById('orders-table');
+            if (orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">No orders found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = orders.map(o => `
+                <tr>
+                    <td>#${o.id}</td>
+                    <td>${o.supplierId}</td>
+                    <td><strong>${o.itemDescription}</strong></td>
+                    <td>${o.quantity}</td>
+                    <td>₹${Number(o.totalCost).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                    <td><span class="badge ${o.status.toLowerCase()}">${o.status}</span></td>
+                    <td>
+                        ${o.status === 'PENDING' ? `<button class="btn-sm btn-success" onclick="updateStatus(${o.id}, 'APPROVED')">Approve</button>` : ''}
+                        ${o.status !== 'FULFILLED' ? `<button class="btn-sm btn-info" onclick="updateStatus(${o.id}, 'FULFILLED')">Fulfill</button>` : '<span style="color: #6b7280; font-size: 0.85rem;">Completed</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateStatus(id, newStatus) {
+            const res = await fetch(`http://localhost:8081/api/orders/${id}/status?status=${newStatus}`, {
+                method: 'PUT'
+            });
+            if (res.ok) {
+                loadOrders();
+            } else {
+                alert('Failed to update order status.');
+            }
+        }
+
+        document.getElementById('order-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newOrder = {
+                supplierId: Number(document.getElementById('supplierId').value),
+                itemDescription: document.getElementById('itemDescription').value,
+                quantity: Number(document.getElementById('quantity').value),
+                totalCost: Number(document.getElementById('totalCost').value),
+                status: document.getElementById('status').value
+            };
+
+            const res = await fetch('http://localhost:8081/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newOrder)
+            });
+
+            if (res.ok) {
+                alert('Order created successfully!');
+                document.getElementById('order-form').reset();
+                loadOrders();
+            } else {
+                alert('Failed to create order.');
+            }
+        });
+
+        window.onload = loadOrders;
+    </script>
+</body>
+</html>
