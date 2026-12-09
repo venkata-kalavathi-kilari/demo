@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Purchase orders</title>
+    <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <a class="brand" href="index.html"><span class="brand-mark">P</span><span>Procure<span class="brand-light">Flow</span><small>SECURE PROCUREMENT</small></span></a>
+        <nav><a href="index.html">Overview</a><a href="orders.html">Requisitions</a><a href="purchase-orders.html">Purchase orders</a><a href="suppliers.html">Suppliers</a><a href="reports.html">Analytics &amp; reports</a><a href="users.html" data-admin-only hidden>Users &amp; roles</a></nav>
+        <div class="notification-wrap"><button id="notification-toggle" class="notification-toggle" type="button">Notifications</button><div id="notification-panel" class="notification-panel" hidden></div></div>
+        <div class="sidebar-user"><span class="user-avatar">P</span><span class="user-meta"><strong id="current-user">Secure workspace</strong><small id="current-role">Sign in required</small></span><button id="sign-out" class="sign-out" type="button" aria-label="Sign out" title="Sign out" hidden>↗</button></div>
+    </aside>
+    <main class="main-content">
+        <header class="page-header"><div><p class="eyebrow">WORKSPACE / PURCHASING</p><h1>Purchase orders</h1><p class="subheading">Orders are created automatically when an approved requisition moves to ordered.</p></div></header>
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+        <section class="panel">
+            <div class="panel-heading"><div><h2>Purchase order register</h2><p>Track issued POs and fulfillment status.</p></div></div>
+            <div class="table-tools"><input id="po-search" type="search" placeholder="Search PO or requisition…" aria-label="Search purchase orders"><select id="po-status-filter" aria-label="Filter by purchase order status"><option value="">All statuses</option><option>ORDERED</option><option>FULFILLED</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>PO number</th><th>Requisition</th><th>Supplier</th><th>Total</th><th>Created</th><th>Status</th></tr></thead><tbody id="purchase-orders-table"><tr><td colspan="6" class="empty-state">Loading purchase orders…</td></tr></tbody></table></div>
+        </section>
+    </main>
+</div>
+<script src="app.js?v=5"></script>
+</body>
+</html>

@@ -2,90 +2,38 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Reports - Enterprise Procurement System</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Procurement analytics</title>
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            <h2>Procurement Portal</h2>
-            <nav>
-                <a href="index.html">Dashboard</a>
-                <a href="orders.html">Orders</a>
-                <a href="suppliers.html">Suppliers</a>
-                <a href="reports.html" class="active">Reports</a>
-            </nav>
-        </aside>
-        <main class="main-content">
-            <header>
-                <h1>Procurement Analytics & Financial Reports</h1>
-                <p>Comprehensive breakdown of expenditures, order statuses, and budget allocations</p>
-            </header>
-
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px;">
-                <div class="card" style="margin-bottom: 0;">
-                    <h3 style="font-size: 0.9rem; color: #6b7280; text-transform: uppercase;">Total Expenditure</h3>
-                    <p id="rep-total-spent" style="font-size: 1.8rem; font-weight: bold; color: #4f46e5; margin: 10px 0 0 0;">₹0.00</p>
-                </div>
-                <div class="card" style="margin-bottom: 0;">
-                    <h3 style="font-size: 0.9rem; color: #6b7280; text-transform: uppercase;">Fulfilled Volume</h3>
-                    <p id="rep-fulfilled-spent" style="font-size: 1.8rem; font-weight: bold; color: #059669; margin: 10px 0 0 0;">₹0.00</p>
-                </div>
-                <div class="card" style="margin-bottom: 0;">
-                    <h3 style="font-size: 0.9rem; color: #6b7280; text-transform: uppercase;">Pending Requisitions</h3>
-                    <p id="rep-pending-spent" style="font-size: 1.8rem; font-weight: bold; color: #d97706; margin: 10px 0 0 0;">₹0.00</p>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>Expenditure Breakdown by Status</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Status Category</th>
-                            <th>Order Count</th>
-                            <th>Total Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody id="status-breakdown-table">
-                        <tr><td colspan="3" style="text-align: center;">Analyzing financial data...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </main>
-    </div>
-    <script src="app.js"></script>
-    <script>
-        async function loadReports() {
-            const orders = await fetchAPI('/orders');
-            
-            const totalSpent = orders.reduce((sum, o) => sum + Number(o.totalCost || 0), 0);
-            const fulfilledSpent = orders.filter(o => o.status === 'FULFILLED').reduce((sum, o) => sum + Number(o.totalCost || 0), 0);
-            const pendingSpent = orders.filter(o => o.status === 'PENDING').reduce((sum, o) => sum + Number(o.totalCost || 0), 0);
-
-            document.getElementById('rep-total-spent').innerText = `₹${totalSpent.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-            document.getElementById('rep-fulfilled-spent').innerText = `₹${fulfilledSpent.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-            document.getElementById('rep-pending-spent').innerText = `₹${pendingSpent.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-
-            // Status breakdown calculation
-            const statuses = ['PENDING', 'APPROVED', 'FULFILLED'];
-            const breakdownBody = document.getElementById('status-breakdown-table');
-
-            breakdownBody.innerHTML = statuses.map(st => {
-                const filtered = orders.filter(o => o.status === st);
-                const count = filtered.length;
-                const amount = filtered.reduce((sum, o) => sum + Number(o.totalCost || 0), 0);
-                return `
-                    <tr>
-                        <td><span class="badge ${st.toLowerCase()}">${st}</span></td>
-                        <td>${count} orders</td>
-                        <td><strong>₹${amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong></td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        window.onload = loadReports;
-    </script>
+<div class="layout">
+    <aside class="sidebar">
+        <a class="brand" href="index.html"><span class="brand-mark">P</span><span>Procure<span class="brand-light">Flow</span><small>ENTERPRISE WORKSPACE</small></span></a>
+        <nav><a href="index.html">Overview</a><a href="orders.html">Requisitions</a><a href="purchase-orders.html">Purchase orders</a><a href="suppliers.html">Suppliers</a><a href="reports.html">Analytics &amp; reports</a><a href="users.html" data-admin-only hidden>Users &amp; roles</a></nav>
+        <div class="notification-wrap"><button id="notification-toggle" class="notification-toggle" type="button">Notifications</button><div id="notification-panel" class="notification-panel" hidden></div></div>
+        <div class="sidebar-user"><span class="user-avatar">P</span><span class="user-meta"><strong id="current-user">Secure workspace</strong><small id="current-role">Sign in required</small></span><button id="sign-out" class="sign-out" type="button" aria-label="Sign out" title="Sign out" hidden>↗</button></div>
+    </aside>
+    <main class="main-content">
+        <header class="page-header"><div><p class="eyebrow">WORKSPACE / INSIGHTS</p><h1>Analytics &amp; reports</h1><p class="subheading">Understand procurement commitments, workflow volume, and category spend.</p></div><div class="header-actions"><button class="button-secondary" type="button" onclick="downloadCsv()">↓ Export Excel / CSV</button><button class="button-secondary" type="button" onclick="window.print()">Print / save PDF</button></div></header>
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+        <section class="metric-grid">
+            <article class="metric-card"><span class="metric-label">Total committed</span><strong id="rep-total-spent">—</strong><span class="metric-caption">Value across all requisitions</span></article>
+            <article class="metric-card"><span class="metric-label">Fulfilled spend</span><strong id="rep-fulfilled-spent">—</strong><span class="metric-caption">Completed purchases</span></article>
+            <article class="metric-card"><span class="metric-label">Pending approval</span><strong id="rep-pending-spent">—</strong><span class="metric-caption">Awaiting a decision</span></article>
+            <article class="metric-card"><span class="metric-label">Total requests</span><strong id="rep-order-count">—</strong><span class="metric-caption">Submitted requisitions</span></article>
+        </section>
+        <section class="panel">
+            <div class="panel-heading"><div><h2>Workflow by status</h2><p>Request volume and value through the purchasing lifecycle.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Status</th><th>Request count</th><th>Total amount</th></tr></thead><tbody id="status-breakdown-table"><tr><td colspan="3" class="empty-state">Loading analytics…</td></tr></tbody></table></div>
+        </section>
+        <section class="panel">
+            <div class="panel-heading"><div><h2>Spend by category</h2><p>Category-level commitments based on submitted requests.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Category</th><th>Request count</th><th>Total amount</th></tr></thead><tbody id="category-breakdown-table"><tr><td colspan="3" class="empty-state">Loading analytics…</td></tr></tbody></table></div>
+        </section>
+        <p class="workflow-note">Use <strong>Export Excel / CSV</strong> to download order details in a spreadsheet-compatible format. Use <strong>Print / save PDF</strong> and select “Save as PDF” in the print dialog.</p>
+    </main>
+</div>
+<script src="app.js?v=5"></script>
 </body>
 </html>

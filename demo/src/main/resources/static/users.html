@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Users and roles</title>
+    <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <a class="brand" href="index.html"><span class="brand-mark">P</span><span>Procure<span class="brand-light">Flow</span><small>SECURE PROCUREMENT</small></span></a>
+        <nav><a href="index.html">Overview</a><a href="orders.html">Requisitions</a><a href="purchase-orders.html">Purchase orders</a><a href="suppliers.html">Suppliers</a><a href="reports.html">Analytics &amp; reports</a><a href="users.html" data-admin-only hidden>Users &amp; roles</a></nav>
+        <div class="notification-wrap"><button id="notification-toggle" class="notification-toggle" type="button">Notifications</button><div id="notification-panel" class="notification-panel" hidden></div></div>
+        <div class="sidebar-user"><span class="user-avatar">P</span><span class="user-meta"><strong id="current-user">Secure workspace</strong><small id="current-role">Sign in required</small></span><button id="sign-out" class="sign-out" type="button" aria-label="Sign out" title="Sign out" hidden>↗</button></div>
+    </aside>
+    <main class="main-content">
+        <header class="page-header"><div><p class="eyebrow">ADMINISTRATION / ACCESS</p><h1>Users &amp; roles</h1><p class="subheading">Create and manage accounts for procurement staff.</p></div></header>
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+        <section class="panel" id="user-editor">
+            <div class="panel-heading"><div><h2>Add a user</h2><p>Passwords are securely hashed before being stored.</p></div><span class="step-pill">ADMIN ONLY</span></div>
+            <form id="user-form" class="form-grid">
+                <div class="form-field"><label for="username">Username</label><input id="username" name="username" minlength="3" maxlength="80" autocomplete="off" required></div>
+                <div class="form-field"><label for="email">Work email</label><input id="email" name="email" type="email" maxlength="160" required></div>
+                <div class="form-field"><label for="role">Role</label><select id="role" name="role" required><option value="">Select role</option><option value="REQUESTER">Requester</option><option value="APPROVER">Approver</option><option value="ADMIN">Administrator</option></select></div>
+                <div class="form-field"><label for="password">Temporary password</label><input id="password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required><small class="form-hint">At least 12 characters. Share it securely with the new user.</small></div>
+                <div class="form-actions form-span"><button type="submit">Create account <span>→</span></button></div>
+            </form>
+        </section>
+        <section class="panel">
+            <div class="panel-heading"><div><h2>Team accounts</h2><p>Application roles and account status.</p></div></div>
+            <div class="table-tools"><input id="user-search" type="search" placeholder="Search users…" aria-label="Search users"></div>
+            <div class="table-wrap"><table><thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="users-table"><tr><td colspan="6" class="empty-state">Loading users…</td></tr></tbody></table></div>
+        </section>
+    </main>
+</div>
+<script src="app.js?v=5"></script>
+</body>
+</html>
